@@ -35,6 +35,20 @@ public class GenericUtils
     }
 }
 
+public class MinMaxFinder<T> where T : IComparable<T>
+{
+    public static T Max(T a, T b)
+    {
+        return a.CompareTo(b) > 0 ? a : b;
+    }
+
+    public static T Min(T a, T b)
+    {
+        return a.CompareTo(b) < 0 ? a : b;
+    }
+}
+
+
 class Program
 {
     static void Main(string[] args)
@@ -69,5 +83,13 @@ class Program
         List<string> words = new List<string> { "apple", "banana", "cherry" };
         Console.Write("Words: ");
         GenericUtils.PrintCollection(words);
+
+        // Шаг 8: Проверка MinMaxFinder
+        Console.WriteLine($"\nMax of 10 and 20: {MinMaxFinder<int>.Max(10, 20)}");
+        Console.WriteLine($"Min of 10 and 20: {MinMaxFinder<int>.Min(10, 20)}");
+        Console.WriteLine($"Max of 3.14 and 2.71: {MinMaxFinder<double>.Max(3.14, 2.71)}");
+        Console.WriteLine($"Min of 3.14 and 2.71: {MinMaxFinder<double>.Min(3.14, 2.71)}");
+        Console.WriteLine($"Max of 'apple' and 'banana': {MinMaxFinder<string>.Max("apple", "banana")}");
+        Console.WriteLine($"Min of 'apple' and 'banana': {MinMaxFinder<string>.Min("apple", "banana")}");
     }
 }
