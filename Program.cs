@@ -47,10 +47,68 @@ public class MinMaxFinder<T> where T : IComparable<T>
         return a.CompareTo(b) < 0 ? a : b;
     }
 }
+// Шаг 9: Класс-контейнер для результата операции
+public class OperationResult<T>
+{
+    public bool IsSuccess { get; set; }
+    public T? Value { get; set; }
+    public string ErrorMessage { get; set; }
+
+    public OperationResult(bool success, T? value, string errorMessage)
+    {
+        IsSuccess = success;
+        Value = value;
+        ErrorMessage = errorMessage;
+    }
+}
+
+// Шаг 10: Класс Person с переопределённым ToString
+public class Person
+{
+    public string Name { get; set; }
+    public int Age { get; set; }
+
+    public Person(string name, int age)
+    {
+        Name = name;
+        Age = age;
+    }
+
+    public override string ToString()
+    {
+        return $"Person: {Name}, {Age} years old";
+    }
+}
+
+// Шаг 11: Фабричные методы
+public static class OperationFactory
+{
+    public static OperationResult<T> Success<T>(T value)
+    {
+        return new OperationResult<T>(true, value, null);
+    }
+
+    public static OperationResult<T> Failure<T>(string error)
+    {
+        return new OperationResult<T>(false, default(T), error);
+    }
+}
 
 
 class Program
 {
+
+    static OperationResult<Person> CreatePerson(string name, int age)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return OperationFactory.Failure<Person>("Name cannot be empty");
+
+        if (age < 0 || age > 150)
+            return OperationFactory.Failure<Person>("Invalid age");
+
+        return OperationFactory.Success(new Person(name, age));
+    }
+
     static void Main(string[] args)
     {
         // Проверка контейнеров
@@ -91,5 +149,25 @@ class Program
         Console.WriteLine($"Min of 3.14 and 2.71: {MinMaxFinder<double>.Min(3.14, 2.71)}");
         Console.WriteLine($"Max of 'apple' and 'banana': {MinMaxFinder<string>.Max("apple", "banana")}");
         Console.WriteLine($"Min of 'apple' and 'banana': {MinMaxFinder<string>.Min("apple", "banana")}");
+        // Шаг 12: Проверка создания Person
+        Console.WriteLine("\n=== Testing Person creation ===");
+
+        var res1 = CreatePerson("Alice", 30);
+        if (res1.IsSuccess)
+            Console.WriteLine($"Created: {res1.Value}");
+        else
+            Console.WriteLine($"Error: {res1.ErrorMessage}");
+
+        var res2 = CreatePerson("", 25);
+        if (res2.IsSuccess)
+            Console.WriteLine($"Created: {res2.Value}");
+        else
+            Console.WriteLine($"Error: {res2.ErrorMessage}");
+
+        var res3 = CreatePerson("Bob", 200);
+        if (res3.IsSuccess)
+            Console.WriteLine($"Created: {res3.Value}");
+        else
+            Console.WriteLine($"Error: {res3.ErrorMessage}");
     }
 }
